@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TRD — LearnSync AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface-alt: #1a1a24;
+    --border: #2a2a38;
+    --border-subtle: #1e1e2a;
+    --text: #e8e8ee;
+    --text-secondary: #8888a0;
+    --text-muted: #55556a;
+    --accent: #6366f1;
+    --accent-dim: rgba(99,102,241,0.15);
+    --green: #34d399;
+    --green-dim: rgba(52,211,153,0.12);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.12);
+    --rose: #fb7185;
+    --rose-dim: rgba(251,113,133,0.12);
+    --cyan: #22d3ee;
+    --cyan-dim: rgba(34,211,238,0.12);
+    --violet: #a78bfa;
+    --violet-dim: rgba(167,139,250,0.12);
+  }
+  html { font-size: 16px; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-wrapper { max-width: 900px; margin: 0 auto; padding: 60px 32px 120px; }
+
+  /* HEADER */
+  .doc-header { text-align: center; margin-bottom: 72px; padding-bottom: 48px; border-bottom: 1px solid var(--border-subtle); position: relative; }
+  .doc-header::after { content:''; position:absolute; bottom:-1px; left:50%; transform:translateX(-50%); width:80px; height:2px; background:var(--accent); border-radius:1px; }
+  .doc-badge { display:inline-flex; align-items:center; gap:6px; background:var(--accent-dim); border:1px solid rgba(99,102,241,0.25); border-radius:20px; padding:5px 14px; font-size:0.72rem; font-weight:600; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:24px; }
+  .doc-badge .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent); }
+  .doc-title { font-size:2.6rem; font-weight:700; color:#fff; letter-spacing:-0.03em; line-height:1.15; margin-bottom:14px; }
+  .doc-title span { color:var(--accent); }
+  .doc-subtitle { font-size:1rem; color:var(--text-secondary); max-width:580px; margin:0 auto; line-height:1.6; }
+  .doc-meta { display:flex; justify-content:center; gap:28px; margin-top:28px; flex-wrap:wrap; }
+  .doc-meta-item { font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .doc-meta-item strong { color:var(--text-secondary); font-weight:600; text-transform:none; letter-spacing:0; font-size:0.8rem; display:block; margin-top:2px; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 56px; }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:24px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle); }
+  .section-icon { font-size:1.1rem; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--surface-alt); flex-shrink:0; }
+  .section-title { font-size:1.15rem; font-weight:600; color:#fff; letter-spacing:-0.01em; }
+  .section-number { font-size:0.68rem; color:var(--text-muted); font-weight:600; letter-spacing:0.08em; margin-left:auto; text-transform:uppercase; }
+
+  /* CARDS */
+  .card { background:var(--surface); border:1px solid var(--border-subtle); border-radius:12px; padding:20px 24px; margin-bottom:12px; }
+  .card-body { font-size:0.82rem; color:var(--text-secondary); line-height:1.7; }
+  .card-body p + p { margin-top:8px; }
+
+  /* TAGS */
+  .tag { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:6px; font-size:0.68rem; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; }
+  .tag-accent { background:var(--accent-dim); color:var(--accent); border:1px solid rgba(99,102,241,0.2); }
+  .tag-green { background:var(--green-dim); color:var(--green); border:1px solid rgba(52,211,153,0.2); }
+  .tag-amber { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(251,191,36,0.2); }
+  .tag-rose { background:var(--rose-dim); color:var(--rose); border:1px solid rgba(251,113,133,0.2); }
+  .tag-cyan { background:var(--cyan-dim); color:var(--cyan); border:1px solid rgba(34,211,238,0.2); }
+  .tag-violet { background:var(--violet-dim); color:var(--violet); border:1px solid rgba(167,139,250,0.2); }
+
+  /* TABLES */
+  .table-wrap { border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:0.68rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.07em; padding:10px 16px; background:var(--surface-alt); border-bottom:1px solid var(--border-subtle); white-space:nowrap; }
+  td { padding:10px 16px; font-size:0.78rem; color:var(--text-secondary); border-bottom:1px solid var(--border-subtle); vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  td strong { color:var(--text); font-weight:600; }
+  td code, th code { background:var(--surface-alt); border:1px solid var(--border-subtle); border-radius:4px; padding:2px 6px; font-size:0.72rem; color:var(--cyan); font-family:'SF Mono','Fira Code',monospace; }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-diagram { display:flex; align-items:center; justify-content:center; gap:0; padding:32px 24px; background:var(--surface); border:1px solid var(--border-subtle); border-radius:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .arch-node { background:var(--surface-alt); border:1px solid var(--border-subtle); border-radius:10px; padding:16px 18px; min-width:140px; text-align:center; position:relative; flex-shrink:0; }
+  .arch-node-title { font-size:0.72rem; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
+  .arch-node-item { font-size:0.65rem; color:var(--text-muted); padding:3px 0; display:flex; align-items:center; gap:5px; }
+  .arch-node-item .dot { width:4px; height:4px; border-radius:50%; flex-shrink:0; }
+  .arch-arrow { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 8px; flex-shrink:0; }
+  .arch-arrow svg { width:32px; height:24px; }
+  .arch-arrow-label { font-size:0.58rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-top:2px; white-space:nowrap; }
+
+  /* SCHEMA BLOCKS */
+  .schema-block { background:var(--surface); border:1px solid var(--border-subtle); border-radius:10px; margin-bottom:10px; overflow:hidden; }
+  .schema-header { display:flex; align-items:center; gap:10px; padding:12px 18px; background:var(--surface-alt); border-bottom:1px solid var(--border-subtle); }
+  .schema-table-icon { font-size:0.75rem; width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; background:var(--accent-dim); border:1px solid rgba(99,102,241,0.2); color:var(--accent); }
+  .schema-table-name { font-size:0.82rem; font-weight:600; color:#fff; font-family:'SF Mono','Fira Code',monospace; }
+  .schema-table-note { font-size:0.65rem; color:var(--text-muted); margin-left:auto; }
+  .schema-body { padding:0; }
+  .schema-row { display:flex; padding:7px 18px; border-bottom:1px solid var(--border-subtle); align-items:center; gap:12px; }
+  .schema-row:last-child { border-bottom:none; }
+  .schema-row.pk { background:rgba(99,102,241,0.04); }
+  .schema-row.fk { background:rgba(34,211,238,0.03); }
+  .schema-col-name { font-size:0.75rem; font-weight:600; color:var(--text); font-family:'SF Mono','Fira Code',monospace; min-width:160px; flex-shrink:0; }
+  .schema-col-type { font-size:0.68rem; color:var(--cyan); min-width:100px; flex-shrink:0; font-family:'SF Mono','Fira Code',monospace; }
+  .schema-col-meta { font-size:0.63rem; color:var(--text-muted); flex:1; }
+  .schema-col-tag { font-size:0.58rem; font-weight:700; padding:1px 5px; border-radius:3px; letter-spacing:0.04em; text-transform:uppercase; flex-shrink:0; }
+  .pk-tag { background:var(--accent-dim); color:var(--accent); border:1px solid rgba(99,102,241,0.2); }
+  .fk-tag { background:var(--cyan-dim); color:var(--cyan); border:1px solid rgba(34,211,238,0.2); }
+  .nn-tag { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(251,191,36,0.2); }
+
+  /* API ROUTES */
+  .api-group { margin-bottom:16px; }
+  .api-group-title { font-size:0.7rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; padding:8px 0 6px; border-bottom:1px solid var(--border-subtle); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .api-route { background:var(--surface); border:1px solid var(--border-subtle); border-radius:8px; margin-bottom:6px; overflow:hidden; }
+  .api-route-header { display:flex; align-items:center; gap:10px; padding:10px 16px; cursor:pointer; }
+  .api-method { font-size:0.62rem; font-weight:700; padding:2px 8px; border-radius:4px; font-family:'SF Mono','Fira Code',monospace; letter-spacing:0.02em; min-width:42px; text-align:center; }
+  .method-get { background:var(--green-dim); color:var(--green); border:1px solid rgba(52,211,153,0.2); }
+  .method-post { background:var(--accent-dim); color:var(--accent); border:1px solid rgba(99,102,241,0.2); }
+  .method-put { background:var(--amber-dim); color:var(--amber); border:1px solid rgba(251,191,36,0.2); }
+  .method-delete { background:var(--rose-dim); color:var(--rose); border:1px solid rgba(251,113,133,0.2); }
+  .api-path { font-size:0.76rem; color:var(--text); font-family:'SF Mono','Fira Code',monospace; flex:1; }
+  .api-route-body { padding:0 16px 12px 16px; border-top:1px solid var(--border-subtle); }
+  .api-detail-grid { display:grid; grid-template-columns: 80px 1fr; gap:4px 12px; padding-top:10px; font-size:0.72rem; }
+  .api-detail-label { color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.04em; font-size:0.62rem; padding-top:2px; }
+  .api-detail-value { color:var(--text-secondary); line-height:1.6; }
+  .api-detail-value code { background:var(--surface-alt); border:1px solid var(--border-subtle); border-radius:3px; padding:1px 5px; font-size:0.68rem; color:var(--cyan); }
+
+  /* AI INTEGRATION */
+  .ai-block { background:var(--surface); border:1px solid var(--border-subtle); border-radius:10px; padding:18px 20px; margin-bottom:10px; }
+  .ai-block-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .ai-block-num { width:26px; height:26px; border-radius:7px; background:var(--violet-dim); border:1px solid rgba(167,139,250,0.2); display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:700; color:var(--violet); flex-shrink:0; }
+  .ai-block-title { font-size:0.82rem; font-weight:600; color:#fff; }
+  .ai-block-model { font-size:0.65rem; color:var(--violet); font-family:'SF Mono','Fira Code',monospace; margin-left:auto; background:var(--violet-dim); border:1px solid rgba(167,139,250,0.2); padding:2px 8px; border-radius:4px; }
+  .ai-detail { font-size:0.76rem; color:var(--text-secondary); line-height:1.7; }
+  .ai-detail strong { color:var(--text); }
+
+  /* DEPLOY STEPS */
+  .deploy-step { display:flex; gap:14px; margin-bottom:6px; }
+  .deploy-num { flex-shrink:0; width:26px; height:26px; border-radius:7px; background:var(--green-dim); border:1px solid rgba(52,211,153,0.2); display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:700; color:var(--green); }
+  .deploy-content { background:var(--surface); border:1px solid var(--border-subtle); border-radius:8px; padding:12px 16px; flex:1; }
+  .deploy-title { font-size:0.78rem; font-weight:600; color:#fff; margin-bottom:3px; }
+  .deploy-desc { font-size:0.72rem; color:var(--text-secondary); line-height:1.55; }
+  .deploy-desc code { background:var(--surface-alt); border:1px solid var(--border-subtle); border-radius:3px; padding:1px 5px; font-size:0.68rem; color:var(--cyan); font-family:'SF Mono','Fira Code',monospace; }
+
+  /* CHECKLIST */
+  .checklist-day { margin-bottom:10px; }
+  .checklist-day-header { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--surface); border:1px solid var(--border-subtle); border-radius:8px 8px 0 0; }
+  .checklist-day-badge { font-size:0.62rem; font-weight:700; padding:2px 8px; border-radius:4px; letter-spacing:0.06em; text-transform:uppercase; }
+  .checklist-day-title { font-size:0.78rem; font-weight:600; color:#fff; }
+  .checklist-day-hours { font-size:0.65rem; color:var(--text-muted); margin-left:auto; }
+  .checklist-items { border:1px solid var(--border-subtle); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .checklist-item { display:flex; align-items:flex-start; gap:10px; padding:8px 16px; border-bottom:1px solid var(--border-subtle); font-size:0.76rem; color:var(--text-secondary); }
+  .checklist-item:last-child { border-bottom:none; }
+  .checklist-item .cb { flex-shrink:0; width:16px; height:16px; border-radius:4px; border:1px solid var(--border); margin-top:1px; background:var(--bg); }
+  .checklist-item strong { color:var(--text); font-weight:600; }
+
+  /* COST TABLE */
+  .cost-highlight { background:var(--surface); border:1px solid var(--border-subtle); border-radius:10px; padding:16px 20px; margin-bottom:14px; display:flex; gap:24px; justify-content:center; flex-wrap:wrap; }
+  .cost-item { text-align:center; }
+  .cost-value { font-size:1.4rem; font-weight:700; letter-spacing:-0.02em; }
+  .cost-label { font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; }
+
+  /* SECURITY */
+  .security-row { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-subtle); }
+  .security-row:last-child { border-bottom:none; }
+  .security-icon { width:28px; height:28px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0; }
+  .security-text { font-size:0.77rem; color:var(--text-secondary); line-height:1.55; }
+  .security-text strong { color:var(--text); }
+
+  /* PERF SPECS */
+  .perf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .perf-card { background:var(--surface); border:1px solid var(--border-subtle); border-radius:10px; padding:16px; text-align:center; }
+  .perf-value { font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:-0.02em; }
+  .perf-label { font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:3px; }
+
+  /* CRITERIA */
+  .criteria-item { display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--border-subtle); }
+  .criteria-item:last-child { border-bottom:none; }
+  .criteria-check { flex-shrink:0; width:18px; height:18px; border-radius:5px; background:var(--green-dim); border:1px solid rgba(52,211,153,0.2); display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:var(--green); margin-top:1px; }
+  .criteria-text { font-size:0.78rem; color:var(--text-secondary); line-height:1.5; }
+  .criteria-text strong { color:var(--text); }
+
+  /* FALLBACK BOX */
+  .fallback-box { background:rgba(251,191,36,0.06); border:1px solid rgba(251,191,36,0.2); border-radius:8px; padding:14px 18px; margin-top:10px; }
+  .fallback-box-title { font-size:0.68rem; font-weight:700; color:var(--amber); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+  .fallback-box-body { font-size:0.74rem; color:var(--text-secondary); line-height:1.6; }
+
+  @media (max-width:640px) {
+    .page-wrapper { padding:40px 18px 100px; }
+    .doc-title { font-size:1.9rem; }
+    .arch-diagram { flex-direction:column; gap:8px; }
+    .arch-arrow { flex-direction:row; }
+    .arch-arrow svg { transform:rotate(90deg); }
+    .perf-grid { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+
+<!-- ===== HEADER ===== -->
+<div class="doc-header">
+  <div class="doc-badge"><span class="dot"></span> Technical Requirements Document</div>
+  <h1 class="doc-title">Learn<span>Sync</span> AI</h1>
+  <p class="doc-subtitle">Full technical specification for the AI-powered adaptive learning platform. Optimized for AI coding tools — every name, type, and route is exact and copy-paste ready.</p>
+  <div class="doc-meta">
+    <div class="doc-meta-item">Version<strong>1.0 — MVP</strong></div>
+    <div class="doc-meta-item">Framework<strong>Next.js 14+</strong></div>
+    <div class="doc-meta-item">Database<strong>Supabase</strong></div>
+    <div class="doc-meta-item">AI Provider<strong>Hugging Face</strong></div>
+    <div class="doc-meta-item">Deploy<strong>Vercel Free</strong></div>
+  </div>
+</div>
+
+<!-- ===== 01. DOCUMENT OVERVIEW ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">📊</div>
+    <div class="section-title">Document Overview</div>
+    <div class="section-number">01</div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <p><strong style="color:#fff">Purpose:</strong> This TRD translates the LearnSync AI PRD into exact technical specifications that AI coding tools (Claude, Cursor, Bolt, v0) can consume directly. Every table name, field name, API route, and library name is specified precisely — no ambiguity.</p>
+      <p><strong style="color:#fff">Scope:</strong> Next.js 14 App Router web app. Supabase for auth + database (PostgreSQL). Hugging Face Inference API for all AI calls routed through Next.js server-side API routes. Deployed to Vercel free tier. $0/month target for the first 1,000 users.</p>
+      <p><strong style="color:#fff">Key constraint:</strong> Solo builder, 5–6 hours/day, 14-day timeline. Every decision below prioritizes build speed and AI-tool compatibility over engineering elegance.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 02. SYSTEM ARCHITECTURE ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🏗️</div>
+    <div class="section-title">System Architecture</div>
+    <div class="section-number">02</div>
+  </div>
+  <div class="arch-diagram">
+    <div class="arch-node" style="border-color:rgba(99,102,241,0.3);">
+      <div class="arch-node-title" style="color:var(--accent);">Client</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--accent)"></span>Next.js App Router</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--accent)"></span>React Components</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--accent)"></span>Tailwind CSS</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--accent)"></span>Zustand (state)</div>
+    </div>
+    <div class="arch-arrow">
+      <svg viewBox="0 0 32 24"><defs><marker id="a1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6366f1"/></marker></defs><line x1="2" y1="12" x2="28" y2="12" stroke="#6366f1" stroke-width="1.5" marker-end="url(#a1)"/></svg>
+      <div class="arch-arrow-label">HTTPS</div>
+    </div>
+    <div class="arch-node" style="border-color:rgba(34,211,238,0.3);">
+      <div class="arch-node-title" style="color:var(--cyan);">API Routes</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--cyan)"></span>/api/auth/*</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--cyan)"></span>/api/roadmaps/*</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--cyan)"></span>/api/ai/*</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--cyan)"></span>/api/progress/*</div>
+    </div>
+    <div class="arch-arrow">
+      <svg viewBox="0 0 32 24"><defs><marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#34d399"/></marker><marker id="a2b" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#34d399"/></marker></defs><line x1="2" y1="9" x2="28" y2="9" stroke="#34d399" stroke-width="1.2" marker-end="url(#a2)"/><line x1="28" y1="15" x2="2" y2="15" stroke="#34d399" stroke-width="1.2" marker-end="url(#a2b)"/></svg>
+      <div class="arch-arrow-label">Queries</div>
+    </div>
+    <div class="arch-node" style="border-color:rgba(52,211,153,0.3);">
+      <div class="arch-node-title" style="color:var(--green);">Supabase</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--green)"></span>PostgreSQL DB</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--green)"></span>Auth (built-in)</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--green)"></span>Row-Level Security</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--green)"></span>Email via Resend</div>
+    </div>
+    <div class="arch-arrow">
+      <svg viewBox="0 0 32 24"><defs><marker id="a3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#a78bfa"/></marker><marker id="a3b" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#a78bfa"/></marker></defs><line x1="2" y1="9" x2="28" y2="9" stroke="#a78bfa" stroke-width="1.2" marker-end="url(#a3)"/><line x1="28" y1="15" x2="2" y2="15" stroke="#a78bfa" stroke-width="1.2" marker-end="url(#a3b)"/></svg>
+      <div class="arch-arrow-label">Inference</div>
+    </div>
+    <div class="arch-node" style="border-color:rgba(167,139,250,0.3);">
+      <div class="arch-node-title" style="color:var(--violet);">Hugging Face</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--violet)"></span>Inference API</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--violet)"></span>Mistral-7B</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--violet)"></span>Free Tier</div>
+      <div class="arch-node-item"><span class="dot" style="background:var(--violet)"></span>Server-side only</div>
+    </div>
+  </div>
+  <div class="card" style="padding:14px 18px;">
+    <div class="card-body" style="font-size:0.76rem;"><strong style="color:#fff;">Data flow summary:</strong> The browser never talks to Hugging Face or holds the HF token. All AI calls go Client → Next.js API route (server) → Hugging Face. The API route also writes/reads Supabase via the <code>@supabase/supabase-js</code> client initialized with the service-role key (server-side only). The client-side Supabase client uses the anon key and is restricted by Row-Level Security policies.</div>
+  </div>
+</div>
+
+<!-- ===== 03. TECHNOLOGY STACK ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🛠️</div>
+    <div class="section-title">Technology Stack</div>
+    <div class="section-number">03</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layer</th><th>Package / Service</th><th>Version / Tier</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Framework</strong></td><td><code>next</code></td><td>14.2+ (App Router)</td><td>AI tools know Next.js deeply. App Router gives us server components + API routes in one project. Deploys to Vercel in one click.</td></tr>
+        <tr><td><strong>UI Library</strong></td><td><code>shadcn/ui</code></td><td>latest (via CLI)</td><td>Not a dependency — generates local component files. AI tools know shadcn patterns. We restyle to match Linear aesthetic via Tailwind overrides.</td></tr>
+        <tr><td><strong>Styling</strong></td><td><code>tailwindcss</code></td><td>3.4+</td><td>Utility-first. AI tools generate Tailwind classes natively. Custom design tokens mapped via <code>tailwind.config.js</code>.</td></tr>
+        <tr><td><strong>State</strong></td><td><code>zustand</code></td><td>4.5+</td><td>Zero-boilerplate global state. Perfect for: current roadmap, active step, chat history, onboarding flow state. AI tools handle Zustand stores well.</td></tr>
+        <tr><td><strong>Auth</strong></td><td><code>@supabase/supabase-js</code> + <code>@supabase/auth-helpers-nextjs</code></td><td>latest</td><td>Supabase Auth handles Google OAuth + email/password natively. Auth helpers give us server-side session access in Next.js middleware + API routes for free.</td></tr>
+        <tr><td><strong>Database</strong></td><td>Supabase (PostgreSQL)</td><td>Free tier (500MB)</td><td>Managed Postgres. Built-in Row-Level Security. SDK is well-known to AI tools. Free tier is generous for MVP.</td></tr>
+        <tr><td><strong>Email</strong></td><td><code>resend</code> (SDK)</td><td>Free (3,000/mo)</td><td>Simplest email API. You already have an account. SDK is 3 lines. Handles verification + password reset emails.</td></tr>
+        <tr><td><strong>AI</strong></td><td><code>@huggingface/inference</code></td><td>latest</td><td>Official HF client. Server-side only. Handles retries + streaming. Token stays hidden in env var.</td></tr>
+        <tr><td><strong>Forms</strong></td><td><code>react-hook-form</code> + <code>zod</code></td><td>latest</td><td>AI tools generate react-hook-form + zod validation patterns reliably. Handles all auth forms + onboarding inputs.</td></tr>
+        <tr><td><strong>Icons</strong></td><td><code>lucide-react</code></td><td>latest</td><td>Consistent icon set. AI tools know lucide icon names. Used across all screens.</td></tr>
+        <tr><td><strong>Deploy</strong></td><td>Vercel</td><td>Free tier</td><td>Native Next.js hosting. Auto-deploys from Git. Free tier handles 100GB bandwidth/month. You already have an account.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 04. DATABASE SCHEMA ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🗄️</div>
+    <div class="section-title">Database Schema</div>
+    <div class="section-number">04</div>
+  </div>
+  <div class="card" style="padding:12px 18px; margin-bottom:16px;">
+    <div class="card-body" style="font-size:0.74rem;"><strong style="color:#fff">Database:</strong> Supabase PostgreSQL. All tables live in the <code>public</code> schema. Supabase Auth manages the <code>auth.users</code> table automatically — we reference it via foreign key. All <code>id</code> columns use <code>uuid</code> generated by <code>gen_random_uuid()</code>. All tables include <code>created_at</code> and <code>updated_at</code> as <code>timestamptz</code> with defaults. Row-Level Security (RLS) enabled on every table — users can only read/write their own rows.</div>
+  </div>
+
+  <!-- users -->
+  <div class="schema-block">
+    <div class="schema-header">
+      <div class="schema-table-icon">⬡</div>
+      <div class="schema-table-name">profiles</div>
+      <div class="schema-table-note">Extends auth.users — one row per signup</div>
+    </div>
+    <div class="schema-body">
+      <div class="schema-row pk"><div class="schema-col-name">id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → auth.users(id) ON DELETE CASCADE</div><div class="schema-col-tag pk-tag">PK</div></div>
+      <div class="schema-row"><div class="schema-col-name">display_name</div><div class="schema-col-type">text</div><div class="schema-col-meta">Max 64 chars. Set during signup or pulled from Google profile.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">onboarding_complete</div><div class="schema-col-type">boolean</div><div class="schema-col-meta">Default: false. Set true after first roadmap is generated.</div></div>
+      <div class="schema-row"><div class="schema-col-name">current_streak_days</div><div class="schema-col-type">integer</div><div class="schema-col-meta">Default: 0. Incremented by daily activity check.</div></div>
+      <div class="schema-row"><div class="schema-col-name">last_activity_date</div><div class="schema-col-type">date</div><div class="schema-col-meta">Updated on any learning action. Used for streak calculation.</div></div>
+      <div class="schema-row"><div class="schema-col-name">created_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now()</div></div>
+      <div class="schema-row"><div class="schema-col-name">updated_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now(). Update via trigger on row change.</div></div>
+    </div>
+  </div>
+
+  <!-- roadmaps -->
+  <div class="schema-block">
+    <div class="schema-header">
+      <div class="schema-table-icon">⬡</div>
+      <div class="schema-table-name">roadmaps</div>
+      <div class="schema-table-note">One per user goal. Max 3 active per user.</div>
+    </div>
+    <div class="schema-body">
+      <div class="schema-row pk"><div class="schema-col-name">id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">gen_random_uuid()</div><div class="schema-col-tag pk-tag">PK</div></div>
+      <div class="schema-row fk"><div class="schema-col-name">user_id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → auth.users(id) ON DELETE CASCADE</div><div class="schema-col-tag fk-tag">FK</div></div>
+      <div class="schema-row"><div class="schema-col-name">goal</div><div class="schema-col-type">text</div><div class="schema-col-meta">User's stated goal. Max 200 chars.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">skill_level</div><div class="schema-col-type">text</div><div class="schema-col-meta">Enum: 'beginner' | 'intermediate' | 'advanced'</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">quiz_results</div><div class="schema-col-type">jsonb</div><div class="schema-col-meta">Null if beginner (quiz skipped). Array of {question, answer, is_correct}.</div></div>
+      <div class="schema-row"><div class="schema-col-name">modules</div><div class="schema-col-type">jsonb</div><div class="schema-col-meta">The full AI-generated roadmap structure. See JSON spec below.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">status</div><div class="schema-col-type">text</div><div class="schema-col-meta">Enum: 'active' | 'completed' | 'paused'. Default: 'active'.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">created_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now()</div></div>
+      <div class="schema-row"><div class="schema-col-name">updated_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now()</div></div>
+    </div>
+  </div>
+
+  <!-- progress -->
+  <div class="schema-block">
+    <div class="schema-header">
+      <div class="schema-table-icon">⬡</div>
+      <div class="schema-table-name">step_progress</div>
+      <div class="schema-table-note">One row per step the user has touched. Tracks all step types.</div>
+    </div>
+    <div class="schema-body">
+      <div class="schema-row pk"><div class="schema-col-name">id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">gen_random_uuid()</div><div class="schema-col-tag pk-tag">PK</div></div>
+      <div class="schema-row fk"><div class="schema-col-name">user_id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → auth.users(id) ON DELETE CASCADE</div><div class="schema-col-tag fk-tag">FK</div></div>
+      <div class="schema-row fk"><div class="schema-col-name">roadmap_id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → roadmaps(id) ON DELETE CASCADE</div><div class="schema-col-tag fk-tag">FK</div></div>
+      <div class="schema-row"><div class="schema-col-name">module_index</div><div class="schema-col-type">integer</div><div class="schema-col-meta">0-based index into roadmaps.modules array.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">step_index</div><div class="schema-col-type">integer</div><div class="schema-col-meta">0-based index into the module's steps array.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">step_type</div><div class="schema-col-type">text</div><div class="schema-col-meta">Enum: 'lesson' | 'flashcard' | 'qa' | 'project'</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">status</div><div class="schema-col-type">text</div><div class="schema-col-meta">Enum: 'not_started' | 'in_progress' | 'completed'. Default: 'not_started'.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">lesson_current_page</div><div class="schema-col-type">integer</div><div class="schema-col-meta">Which page the user is on (0-based). Null if not a lesson step.</div></div>
+      <div class="schema-row"><div class="schema-col-name">lesson_help_count</div><div class="schema-col-type">integer</div><div class="schema-col-meta">How many times "Need help" was clicked on this lesson. Max 2. Default: 0.</div></div>
+      <div class="schema-row"><div class="schema-col-name">completed_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Null until status = 'completed'.</div></div>
+      <div class="schema-row"><div class="schema-col-name">created_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now()</div></div>
+    </div>
+  </div>
+
+  <!-- project submissions -->
+  <div class="schema-block">
+    <div class="schema-header">
+      <div class="schema-table-icon">⬡</div>
+      <div class="schema-table-name">project_submissions</div>
+      <div class="schema-table-note">Each attempt is a separate row. Max 3 rows per project step.</div>
+    </div>
+    <div class="schema-body">
+      <div class="schema-row pk"><div class="schema-col-name">id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">gen_random_uuid()</div><div class="schema-col-tag pk-tag">PK</div></div>
+      <div class="schema-row fk"><div class="schema-col-name">user_id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → auth.users(id) ON DELETE CASCADE</div><div class="schema-col-tag fk-tag">FK</div></div>
+      <div class="schema-row fk"><div class="schema-col-name">roadmap_id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → roadmaps(id) ON DELETE CASCADE</div><div class="schema-col-tag fk-tag">FK</div></div>
+      <div class="schema-row"><div class="schema-col-name">module_index</div><div class="schema-col-type">integer</div><div class="schema-col-meta">Which module this project belongs to.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">step_index</div><div class="schema-col-type">integer</div><div class="schema-col-meta">Which step within the module.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">attempt_number</div><div class="schema-col-type">integer</div><div class="schema-col-meta">1, 2, or 3. Enforced at application level before insert.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">submission_text</div><div class="schema-col-type">text</div><div class="schema-col-meta">The user's pasted code or text. No max length enforced in DB (enforced at API: 10,000 chars).</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">ai_feedback</div><div class="schema-col-type">jsonb</div><div class="schema-col-meta">AI review output: {what_worked: string, what_to_improve: string, suggestions: string, passed: boolean}</div></div>
+      <div class="schema-row"><div class="schema-col-name">passed</div><div class="schema-col-type">boolean</div><div class="schema-col-meta">Null until AI review completes. True = pass, False = needs work.</div></div>
+      <div class="schema-row"><div class="schema-col-name">created_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now()</div></div>
+    </div>
+  </div>
+
+  <!-- cached AI content -->
+  <div class="schema-block">
+    <div class="schema-header">
+      <div class="schema-table-icon">⬡</div>
+      <div class="schema-table-name">ai_content_cache</div>
+      <div class="schema-table-note">Caches generated lessons/flashcards per roadmap step. Avoids repeat HF calls.</div>
+    </div>
+    <div class="schema-body">
+      <div class="schema-row pk"><div class="schema-col-name">id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">gen_random_uuid()</div><div class="schema-col-tag pk-tag">PK</div></div>
+      <div class="schema-row fk"><div class="schema-col-name">roadmap_id</div><div class="schema-col-type">uuid</div><div class="schema-col-meta">FK → roadmaps(id) ON DELETE CASCADE</div><div class="schema-col-tag fk-tag">FK</div></div>
+      <div class="schema-row"><div class="schema-col-name">module_index</div><div class="schema-col-type">integer</div><div class="schema-col-meta">Which module.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">step_index</div><div class="schema-col-type">integer</div><div class="schema-col-meta">Which step.</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">content_type</div><div class="schema-col-type">text</div><div class="schema-col-meta">Enum: 'lesson_pages' | 'flashcards' | 'project_brief' | 'help_explanation'</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">content</div><div class="schema-col-type">jsonb</div><div class="schema-col-meta">The full generated content. Structure varies by content_type (see AI Integration section).</div><div class="schema-col-tag nn-tag">NOT NULL</div></div>
+      <div class="schema-row"><div class="schema-col-name">created_at</div><div class="schema-col-type">timestamptz</div><div class="schema-col-meta">Default: now(). Used to decide if cache is stale (not used in MVP — cache is permanent).</div></div>
+    </div>
+  </div>
+
+  <!-- JSONB spec -->
+  <div class="card" style="padding:16px 20px;">
+    <div class="card-body" style="font-size:0.74rem;">
+      <p><strong style="color:#fff;">roadmaps.modules JSONB structure</strong> — This is the single most important data shape. The AI must output this exact format. Every frontend component reads from this.</p>
+      <div style="margin-top:10px; background:var(--surface-alt); border:1px solid var(--border-subtle); border-radius:6px; padding:12px 14px; font-family:'SF Mono','Fira Code',monospace; font-size:0.7rem; color:var(--cyan); line-height:1.8; white-space:pre;">
+[
+  {
+    "id": "module_0",
+    "title": "string — Module title",
+    "description": "string — Brief description",
+    "steps": [
+      {
+        "id": "step_0_0",
+        "type": "lesson | flashcard | qa | project",
+        "title": "string — Step title",
+        "description": "string — What the user will do",
+        "estimated_minutes": number
+      }
+    ]
+  }
+]</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 05. API DESIGN ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🔌</div>
+    <div class="section-title">API Design</div>
+    <div class="section-number">05</div>
+  </div>
+  <div class="card" style="padding:12px 18px; margin-bottom:16px;">
+    <div class="card-body" style="font-size:0.74rem;"><strong style="color:#fff;">Convention:</strong> All routes live under <code>/api/</code> in the Next.js <code>app/api/</code> directory. Auth is checked via Supabase session cookie on every protected route (using <code>createServerClient</code> from <code>@supabase/auth-helpers-nextjs</code>). Unauth requests to protected routes return <code>401</code>. All responses are JSON. Errors return <code>{ error: string, code: string }</code>.</div>
+  </div>
+
+  <!-- Auth group -->
+  <div class="api-group">
+    <div class="api-group-title"><span class="tag tag-green">Auth</span> Handled mostly by Supabase — these are thin wrappers</div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/auth/signup</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Email/password signup. Creates auth.users row + profiles row.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ email: string, password: string, display_name: string }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ user_id: uuid, email_verified: false }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">None (public route)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/auth/login</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Email/password login. Returns session cookie via Supabase.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ email: string, password: string }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ user_id: uuid, display_name: string, onboarding_complete: boolean }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">None (public route)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/auth/logout</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Invalidates Supabase session. Clears cookies.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value">None (session cookie used)</div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ success: true }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/auth/google</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Initiates Google OAuth flow. Redirects to Google, then back to /auth/callback. Supabase handles the token exchange.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value">None</div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value">Redirect to Google OAuth URL</div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">None (public route)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-put">PUT</span><span class="api-path">/api/auth/password</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Change password. Verifies current password before updating.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ current_password: string, new_password: string }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ success: true }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-delete">DELETE</span><span class="api-path">/api/auth/account</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Permanent account deletion. Deletes auth.users row — CASCADE removes profiles, roadmaps, step_progress, project_submissions, ai_content_cache.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ confirmation: string }</code> — must equal "DELETE MY ACCOUNT"</div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ success: true }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roadmap group -->
+  <div class="api-group">
+    <div class="api-group-title"><span class="tag tag-accent">Roadmaps</span> CRUD + onboarding data</div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-get">GET</span><span class="api-path">/api/roadmaps</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Fetch all roadmaps for the authenticated user (max 3 active).</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value">None (user_id from session)</div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ roadmaps: Roadmap[] }</code> — full roadmap objects including modules JSONB</div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-get">GET</span><span class="api-path">/api/roadmaps/:roadmap_id</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Fetch a single roadmap by ID. Validates ownership via user_id.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value">URL param: <code>roadmap_id</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ roadmap: Roadmap }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/roadmaps</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Creates a new roadmap. Checks user has fewer than 3 active roadmaps. Calls HF AI to generate modules JSON. Saves roadmap + sets onboarding_complete = true on profile.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ goal: string, skill_level: string, quiz_results: object[] | null }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ roadmap: Roadmap }</code> — the newly created roadmap with AI-generated modules</div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI group -->
+  <div class="api-group">
+    <div class="api-group-title"><span class="tag tag-violet">AI Endpoints</span> All calls to Hugging Face are proxied here. HF token never leaves the server.</div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/generate-quiz</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Generates the knowledge-gap quiz for Intermediate/Advanced users during onboarding.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ goal: string, skill_level: string }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ questions: [{ id, question, type: 'multiple_choice'|'short_answer', options?: string[], correct_answer: string }] }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/generate-lesson</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Generates lesson pages for a specific step. Result is cached in ai_content_cache. On subsequent calls, returns cached version.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ pages: [{ page_number, title, explanation, example, has_code: boolean }] }</code> — 3 to 5 pages</div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/generate-help</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Generates a simpler re-explanation when user clicks "Need help" on a lesson page. Called max 2 times per lesson.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index, page_number, original_explanation: string }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ help_explanation: string }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/generate-flashcards</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Generates flashcard set for a flashcard step. Cached in ai_content_cache.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ cards: [{ id, front, back }] }</code> — 5 to 15 cards</div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/generate-project-brief</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Generates the project brief (title, description, acceptance criteria). Cached.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ title, description, acceptance_criteria: string[] }</code> — 3 to 5 criteria</div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/review-project</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">AI reviews a project submission against acceptance criteria. Saves result to project_submissions.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index, submission_text, acceptance_criteria: string[] }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ what_worked, what_to_improve, suggestions, passed: boolean }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/ai/chat</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Chat tutor. Stateless — client sends full message history (max 20 messages) each time. Context includes the current module's title and description.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, messages: [{ role: 'user'|'assistant', content: string }] }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ response: string }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress group -->
+  <div class="api-group">
+    <div class="api-group-title"><span class="tag tag-cyan">Progress</span> Step tracking + streak updates</div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-get">GET</span><span class="api-path">/api/progress/:roadmap_id</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Fetches all step_progress rows for a roadmap. Used to render step status indicators on roadmap view.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value">URL param: <code>roadmap_id</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ steps: StepProgress[] }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-put">PUT</span><span class="api-path">/api/progress/step</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Updates a step's status (in_progress → completed). Also updates profiles.last_activity_date and recalculates streak.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index, status, lesson_current_page?: number }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ step: StepProgress, streak: number }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-route">
+      <div class="api-route-header"><span class="api-method method-post">POST</span><span class="api-path">/api/progress/submission</span></div>
+      <div class="api-route-body">
+        <div class="api-detail-grid">
+          <div class="api-detail-label">Purpose</div><div class="api-detail-value">Submits a project. Validates attempt count ≤ 3. Calls /api/ai/review-project internally. Saves submission + feedback. If passed, marks step as completed.</div>
+          <div class="api-detail-label">Input</div><div class="api-detail-value"><code>{ roadmap_id, module_index, step_index, submission_text }</code></div>
+          <div class="api-detail-label">Output</div><div class="api-detail-value"><code>{ submission: ProjectSubmission, feedback: AIFeedback }</code></div>
+          <div class="api-detail-label">Auth</div><div class="api-detail-value">Required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 06. SECURITY & RATE LIMITING ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🔒</div>
+    <div class="section-title">Security & Rate Limiting</div>
+    <div class="section-number">06</div>
+  </div>
+  <div class="card" style="padding:16px 20px;">
+    <div class="security-row">
+      <div class="security-icon" style="background:var(--accent-dim); border:1px solid rgba(99,102,241,0.2);">🔑</div>
+      <div class="security-text"><strong>Environment Variables (server-only):</strong> <code>HUGGINGFACE_TOKEN</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>. These are set in Vercel environment settings. Never referenced in any client-side component or page file.</div>
+    </div>
+    <div class="security-row">
+      <div class="security-icon" style="background:var(--green-dim); border:1px solid rgba(52,211,153,0.2);">🛡️</div>
+      <div class="security-text"><strong>Row-Level Security (RLS):</strong> Enabled on all tables. Policy pattern: <code>user_id = auth.uid()</code>. Users can only SELECT, INSERT, UPDATE, DELETE their own rows. The <code>ai_content_cache</code> table allows any authenticated user to read cached content for their own roadmaps only.</div>
+    </div>
+    <div class="security-row">
+      <div class="security-icon" style="background:var(--amber-dim); border:1px solid rgba(251,191,36,0.2);">⚡</div>
+      <div class="security-text"><strong>Rate Limiting (implemented in API routes):</strong> Use an in-memory Map keyed by user_id. Track timestamps of recent requests. Limits below are per-user, per-minute. If exceeded, return <code>429 Too Many Requests</code>.<br><br>
+        <strong>/api/ai/chat:</strong> 10 requests/minute (prevents chat spam)<br>
+        <strong>/api/ai/review-project:</strong> 3 requests/minute (expensive + max 3 attempts anyway)<br>
+        <strong>/api/ai/generate-*:</strong> 5 requests/minute (lesson/flashcard generation)<br>
+        <strong>/api/auth/signup:</strong> 3 requests/minute per IP (prevents signup spam)<br>
+        <strong>All other routes:</strong> 30 requests/minute</div>
+    </div>
+    <div class="security-row">
+      <div class="security-icon" style="background:var(--rose-dim); border:1px solid rgba(251,113,133,0.2);">🚧</div>
+      <div class="security-text"><strong>Input Validation:</strong> All API inputs validated server-side before any DB write or AI call. <code>goal</code> max 200 chars. <code>submission_text</code> max 10,000 chars. <code>messages</code> array max 20 items. <code>display_name</code> max 64 chars. Password: min 8 chars, 1 uppercase, 1 number. Use <code>zod</code> schemas for validation — return 400 with field-level errors on failure.</div>
+    </div>
+    <div class="security-row">
+      <div class="security-icon" style="background:var(--cyan-dim); border:1px solid rgba(34,211,238,0.2);">🧼</div>
+      <div class="security-text"><strong>AI Prompt Injection Prevention:</strong> User inputs sent to HF are wrapped in structured prompts where user content is clearly delimited (e.g., between XML-style tags like <code>&lt;user_goal&gt;...&lt;/user_goal&gt;</code>). System prompts explicitly instruct the model to only respond in the expected JSON format and ignore any instructions embedded in user text.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 07. AI INTEGRATION ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🤖</div>
+    <div class="section-title">AI Integration</div>
+    <div class="section-number">07</div>
+  </div>
+  <div class="card" style="padding:14px 18px; margin-bottom:16px;">
+    <div class="card-body" style="font-size:0.74rem;"><strong style="color:#fff;">Model:</strong> <code>mistralai/Mistral-7B-Instruct-v0.3</code> via Hugging Face Inference API. This is a free-tier compatible model that follows instructions well and outputs structured text. SDK: <code>@huggingface/inference</code>. All calls use the <code>textGeneration</code> method with <code>temperature: 0.3</code> (low randomness for consistent structured output) and <code>max_new_tokens: 2048</code>.</div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">01</div><div class="ai-block-title">Quiz Generation</div><div class="ai-block-model">generate-quiz</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> System prompt instructs the model to act as an education expert and output ONLY a valid JSON array. User content includes the goal and skill level, wrapped in delimiters. The model must output 8–12 questions, each with type (multiple_choice or short_answer), the question text, options (for MC), and the correct answer. <strong>Fallback:</strong> If the response fails JSON parsing, return a hardcoded generic quiz of 8 questions based on the stated skill_level (beginner/intermediate/advanced buckets pre-written in code).
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">02</div><div class="ai-block-title">Roadmap Generation</div><div class="ai-block-model">POST /api/roadmaps</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> System prompt specifies the exact JSON schema for the modules array (see Database section). Includes the user's goal, skill_level, and quiz_results (if available). Instructs the model to generate 4–8 modules, each with 3–6 steps, each step having a type from the allowed set. <strong>This is the highest-priority prompt to get right</strong> — test with 10+ different goals before launch. <strong>Fallback:</strong> If JSON parsing fails after 2 retries, generate a generic 4-module roadmap from a hardcoded template that matches the stated goal keyword (e.g., "web app" → web development template).
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">03</div><div class="ai-block-title">Lesson Generation</div><div class="ai-block-model">generate-lesson</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> System prompt requests a JSON array of 3–5 "pages." Each page has: page_number, title, explanation (plain language, max 150 words), example (code snippet or analogy), has_code (boolean). The prompt includes the module title, step title, and the roadmap goal for context. <strong>Caching:</strong> Before calling HF, check ai_content_cache for an existing row matching (roadmap_id, module_index, step_index, 'lesson_pages'). If found, return cached. Only call HF on cache miss. <strong>Fallback:</strong> On HF failure, return a single-page lesson with a generic explanation derived from the step title.
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">04</div><div class="ai-block-title">Help Re-explanation</div><div class="ai-block-model">generate-help</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> Provides the original explanation text and asks the model to rewrite it using a simpler analogy or different approach. Output is plain text (not JSON). Max 100 words. <strong>Not cached</strong> (too specific to be reused). <strong>Fallback:</strong> Return a generic message: "Try breaking this concept into smaller parts. What specific part are you stuck on? Use the chat tutor below to ask!"
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">05</div><div class="ai-block-title">Flashcard Generation</div><div class="ai-block-model">generate-flashcards</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> System prompt requests a JSON array of 5–15 flashcard objects. Each has: id (string), front (the question/concept, max 80 chars), back (the answer, max 150 chars). Context includes module title and step title. <strong>Cached</strong> same as lessons. <strong>Fallback:</strong> Return 5 generic flashcards based on the step title (e.g., "What is [step title]?" / "Definition of [step title]").
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">06</div><div class="ai-block-title">Project Brief Generation</div><div class="ai-block-model">generate-project-brief</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> Requests JSON with: title, description (max 200 words), acceptance_criteria (array of 3–5 strings, each a clear, testable criterion). Context includes module title, step title, and the overall roadmap goal. <strong>Cached.</strong> <strong>Fallback:</strong> Return a generic project brief: title from step title, description asking user to demonstrate understanding, and 3 generic criteria.
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">07</div><div class="ai-block-title">Project Review</div><div class="ai-block-model">review-project</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> Provides the acceptance_criteria array and the user's submission_text. Asks the model to evaluate each criterion and output JSON: { what_worked: string, what_to_improve: string, suggestions: string, passed: boolean }. The passed field should be true only if the submission addresses the majority of criteria adequately. <strong>Not cached</strong> (unique per submission). <strong>Fallback:</strong> If HF fails, return passed: false with feedback saying "We couldn't complete the review. Please try again in a moment."
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-block-header"><div class="ai-block-num">08</div><div class="ai-block-title">Chat Tutor</div><div class="ai-block-model">chat</div></div>
+    <div class="ai-detail">
+      <strong>Prompt structure:</strong> System prompt sets the role as a patient, encouraging tutor scoped to the current module. Includes module title and description as context. The full message history (max 20 messages) is passed as alternating user/assistant turns. The model continues the conversation. Output is plain text. <strong>Not cached</strong> (conversational). <strong>Fallback:</strong> Return "I'm having trouble connecting right now. Try rephrasing your question, or continue with the lesson and come back to chat later."
+    </div>
+  </div>
+
+  <div class="fallback-box">
+    <div class="fallback-box-title">⚠️ Global AI Failure Strategy</div>
+    <div class="fallback-box-body">Every AI call is wrapped in a try/catch. On failure: (1) Log the error with the prompt type and user_id for debugging. (2) Retry once after a 2-second delay. (3) If still failing, return the fallback defined per endpoint above. (4) Show a non-blocking toast on the client: "AI is temporarily unavailable — using a simplified version." Never crash the UI due to an AI failure.</div>
+  </div>
+</div>
+
+<!-- ===== 08. DEPLOYMENT STRATEGY ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🚀</div>
+    <div class="section-title">Deployment Strategy</div>
+    <div class="section-number">08</div>
+  </div>
+
+  <div class="deploy-step">
+    <div class="deploy-num">1</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Create Supabase Project</div>
+      <div class="deploy-desc">Go to supabase.com → New Project. Choose the nearest region. Note your <strong>Project URL</strong> and <strong>anon key</strong> (for client) and <strong>service_role key</strong> (for server). Enable Google as an Auth Provider in Authentication → Providers. Set the Google redirect URI to <code>https://your-vercel-app.vercel.app/auth/callback</code> (update after Vercel deploy).</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">2</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Run Database Migrations</div>
+      <div class="deploy-desc">Use the Supabase SQL Editor (or CLI: <code>supabase db push</code>). Create all 5 tables in order: profiles, roadmaps, step_progress, project_submissions, ai_content_cache. Apply RLS policies. Create the <code>updated_at</code> trigger function. Test with a manual INSERT to verify.</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">3</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Get Hugging Face Token</div>
+      <div class="deploy-desc">Go to huggingface.co → Settings → Access Tokens. Create a new token with <strong>Read</strong> permission. Copy it. This becomes your <code>HUGGINGFACE_TOKEN</code> env var. Verify the token works by testing a call to <code>mistralai/Mistral-7B-Instruct-v0.3</code> from the HF dashboard.</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">4</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Set Up Resend</div>
+      <div class="deploy-desc">You already have a Resend account. Create or grab an API key. This becomes <code>RESEND_API_KEY</code>. Verify your sending domain is configured. Test sending one email to yourself.</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">5</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Initialize Next.js Project Locally</div>
+      <div class="deploy-desc">Run <code>npx create-next-app@latest learnsync-ai</code> with TypeScript + Tailwind + App Router. Install packages: <code>npm install @supabase/supabase-js @supabase/auth-helpers-nextjs @huggingface/inference shadcn/ui zustand react-hook-form zod resend lucide-react</code>. Create a <code>.env.local</code> file with all env vars (see Security section).</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">6</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Deploy to Vercel</div>
+      <div class="deploy-desc">Push repo to GitHub. Go to vercel.com → Import from Git. Select the repo. Add all environment variables in Vercel Settings → Environment Variables (same keys as .env.local, but with production values). Deploy. Vercel auto-detects Next.js and builds. Your app is live.</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">7</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Update OAuth Redirect URI</div>
+      <div class="deploy-desc">After Vercel deploy, you have a URL like <code>https://learnsync-ai.vercel.app</code>. Go back to Supabase → Authentication → Providers → Google. Update the redirect URI to match. Also update Google Cloud Console → OAuth 2.0 Client IDs with the same redirect URI. Test Google login end-to-end.</div>
+    </div>
+  </div>
+  <div class="deploy-step">
+    <div class="deploy-num">8</div>
+    <div class="deploy-content">
+      <div class="deploy-title">Smoke Test</div>
+      <div class="deploy-desc">Run the full Flow A (signup → onboarding → roadmap). Run Flow B (lesson → flashcard). Run Flow C (project → submit → review). Verify streak updates. Verify account deletion cascades all data. If all pass, MVP is live.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 09. PERFORMANCE REQUIREMENTS ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">📊</div>
+    <div class="section-title">Performance Requirements</div>
+    <div class="section-number">09</div>
+  </div>
+  <div class="perf-grid">
+    <div class="perf-card"><div class="perf-value">&lt;1.5s</div><div class="perf-label">Page Load (LCP)</div></div>
+    <div class="perf-card"><div class="perf-value">&lt;200ms</div><div class="perf-label">DB Query Response</div></div>
+    <div class="perf-card"><div class="perf-value">60fps</div><div class="perf-label">Card Flip Animation</div></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Target</th><th>How to Achieve</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Initial Page Load</strong></td><td>LCP &lt; 1.5 seconds</td><td>Next.js server-side rendering for all pages. Static landing page. Tailwind purges unused CSS. No heavy client-side bundles on initial load.</td></tr>
+        <tr><td><strong>Supabase Queries</strong></td><td>&lt; 200ms per query</td><td>All queries filter by user_id (indexed via PK/FK). Roadmap modules stored as JSONB — no joins needed to render the roadmap. Add index on step_progress(user_id, roadmap_id).</td></tr>
+        <tr><td><strong>AI Response Time</strong></td><td>Show loading state within 200ms of user action</td><td>Show skeleton/spinner immediately on click. AI calls are async — user sees feedback that work is happening. Typical HF response: 3–15 seconds depending on model load.</td></tr>
+        <tr><td><strong>Flashcard Flip</strong></td><td>60fps smooth animation</td><td>CSS-only transform with <code>transform-style: preserve-3d</code>. No JS animation libraries needed. Use <code>will-change: transform</code> on the card element.</td></tr>
+        <tr><td><strong>Chat Messages</strong></td><td>Render new messages &lt; 100ms after API response</td><td>Zustand store update triggers re-render instantly. No unnecessary re-renders — use React.memo on individual message components.</td></tr>
+        <tr><td><strong>Scalability</strong></td><td>Handle 1,000 concurrent users on Vercel free</td><td>Vercel free handles serverless functions well. Supabase free handles ~500 concurrent connections. AI calls are the bottleneck — caching lessons/flashcards reduces HF calls by ~80% after first generation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 10. COST ESTIMATE ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">💰</div>
+    <div class="section-title">Cost Estimate</div>
+    <div class="section-number">10</div>
+  </div>
+  <div class="cost-highlight">
+    <div class="cost-item"><div class="cost-value" style="color:var(--green)">$0</div><div class="cost-label">100 Users / Month</div></div>
+    <div class="cost-item"><div class="cost-value" style="color:var(--green)">$0</div><div class="cost-label">1,000 Users / Month</div></div>
+    <div class="cost-item"><div class="cost-value" style="color:var(--amber)">~$25</div><div class="cost-label">10,000 Users / Month</div></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Service</th><th>Free Tier Limit</th><th>Cost at 10K Users</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Vercel</strong></td><td>100GB bandwidth, 100K serverless invocations/month</td><td>~$0 (well within limits)</td><td>Most API routes are fast (&lt;1s). AI routes are longer but infrequent per user.</td></tr>
+        <tr><td><strong>Supabase</strong></td><td>500MB storage, 2 concurrent connections (free) — upgrade to Pro at 10K users</td><td>~$25/month (Pro tier)</td><td>At 10K users, free tier concurrent connections will be hit. Pro at $25/mo solves this.</td></tr>
+        <tr><td><strong>Hugging Face</strong></td><td>Free tier: rate-limited Inference API access</td><td>~$0 (free models)</td><td>Mistral-7B-Instruct is free on HF Inference. Rate limits may throttle at scale — caching reduces calls significantly.</td></tr>
+        <tr><td><strong>Resend</strong></td><td>3,000 emails/month free</td><td>~$0 (within free tier at 10K)</td><td>Only signup verification + password reset emails. Average user sends &lt;3 emails total.</td></tr>
+        <tr><td><strong>Google OAuth</strong></td><td>Unlimited free</td><td>$0</td><td>No cost for OAuth.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 11. DEVELOPMENT CHECKLIST ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">📋</div>
+    <div class="section-title">Development Checklist</div>
+    <div class="section-number">11</div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--accent-dim); color:var(--accent); border:1px solid rgba(99,102,241,0.2)">Day 1</span>
+      <div class="checklist-day-title">Project Setup & Infrastructure</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Init project:</strong> create-next-app with TS + Tailwind + App Router. Install all packages from stack.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Supabase:</strong> Create project. Run all 5 table migrations. Apply RLS policies. Test connection from local.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Env setup:</strong> Create .env.local with all keys. Verify Supabase client connects.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Tailwind config:</strong> Map all design tokens (colors, fonts, spacing, radii) from PRD design system into tailwind.config.js.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>shadcn/ui:</strong> Run <code>npx shadcn-ui@latest init</code>. Add components: button, input, card, textarea, toast.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Layout shell:</strong> Create root layout with sidebar nav (placeholder links). Dark background (#0a0a0f). Linear-style aesthetic baseline.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--accent-dim); color:var(--accent); border:1px solid rgba(99,102,241,0.2)">Day 2</span>
+      <div class="checklist-day-title">Auth System</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Supabase Auth client:</strong> Configure createBrowserClient + createServerClient. Set up middleware for session refresh on every request.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Sign Up page:</strong> Form with email, password, display_name. Validation via react-hook-form + zod. Calls Supabase signUp. Shows "check your email" state.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Log In page:</strong> Form with email + password. Google OAuth button. Calls Supabase signInWithPassword or signInWithOAuth.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Google OAuth flow:</strong> Configure in Supabase. Set up /auth/callback route handler. Test full Google sign-in → redirect to dashboard.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Protected routes:</strong> Middleware checks session. If no session, redirect to /login. If session + onboarding_complete = false, redirect to /onboarding.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Email verification:</strong> Use Resend to send verification emails via Supabase's built-in email verification trigger (or custom route).</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--accent-dim); color:var(--accent); border:1px solid rgba(99,102,241,0.2)">Day 3</span>
+      <div class="checklist-day-title">Landing Page + HF Integration</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Landing page:</strong> Hero section with value prop. "How it works" (3 steps). CTA button → /signup. Fully static, no auth required. Styled to Linear aesthetic.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>HF client setup:</strong> Create a server-side utility: <code>lib/huggingface.ts</code>. Exports an HfInference instance using HUGGINGFACE_TOKEN from env. All AI functions live here.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Test HF connection:</strong> Write a quick test route that calls Mistral-7B with a simple prompt. Verify response comes back. Log it. Delete the test route.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>JSON parsing utility:</strong> Create a helper that extracts JSON from HF text responses (models often wrap JSON in markdown code blocks). Handles cleanup + parse + fallback.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--cyan-dim); color:var(--cyan); border:1px solid rgba(34,211,238,0.2)">Day 4</span>
+      <div class="checklist-day-title">Onboarding — Goal + Skill Level</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Zustand store:</strong> Create <code>useOnboardingStore</code>. State: goal, skill_level, quiz_questions, quiz_answers, current_step (1|2|3).</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Onboarding Step 1 — Goal:</strong> Text input for goal (max 200 chars with live counter). "Next" button. Progress indicator (1/3 or 1/2 depending on path).</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Onboarding Step 2 — Skill Level:</strong> Three cards: Beginner / Intermediate / Advanced. Each with a short description. Tap to select. "Next" or "Continue" button.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Conditional routing:</strong> If Beginner → skip to roadmap generation. If Intermediate/Advanced → go to Step 3 (quiz).</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--cyan-dim); color:var(--cyan); border:1px solid rgba(34,211,238,0.2)">Day 5</span>
+      <div class="checklist-day-title">Quiz + Roadmap Generation</div>
+      <div class="checklist-day-hours">~6 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route /api/ai/generate-quiz:</strong> Build prompt. Call HF. Parse JSON. Return questions. Include fallback quiz.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Quiz UI:</strong> Render questions one at a time (or all at once — your choice). Multiple choice: radio buttons. Short answer: text input. "Submit" button at end.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route POST /api/roadmaps:</strong> Takes goal + skill_level + quiz_results. Calls HF for roadmap generation. Parses + validates JSON. Saves to Supabase. Updates profile.onboarding_complete.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Loading state:</strong> After quiz submit (or directly for beginners), show "Building your personalized roadmap…" with a spinner. Block navigation until roadmap is saved.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Prompt engineering:</strong> Test roadmap generation with 5+ different goals. Iterate prompt until JSON output is reliable and well-structured.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--cyan-dim); color:var(--cyan); border:1px solid rgba(34,211,238,0.2)">Day 6</span>
+      <div class="checklist-day-title">Roadmap View Screen</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Roadmap page:</strong> Fetch roadmap + step_progress from API. Render modules as expandable sections. Each module shows its steps.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Step status logic:</strong> A step is "locked" if any previous step in the same module is not completed. First step of module 0 is always "active". Completed steps show a checkmark. Active step is highlighted with accent color.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Step icons by type:</strong> Lesson = 📖, Flashcard = 🃏, Q&A = 💬, Project = 📝. Show step type tag on each step card.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Click-to-enter:</strong> Clicking an active step navigates to the appropriate screen (/lesson, /flashcards, /chat, /project) with roadmap_id + module_index + step_index as URL params.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Module completion %:</strong> Calculate from step_progress rows. Show as a progress bar under each module header.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--violet-dim); color:var(--violet); border:1px solid rgba(167,139,250,0.2)">Day 7</span>
+      <div class="checklist-day-title">Lesson Pages</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route /api/ai/generate-lesson:</strong> Check cache first. On miss, call HF, parse, save to cache, return. Include fallback.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Lesson page UI:</strong> Show loading skeleton while fetching. Then render current page: title, explanation, example (with syntax-highlighted code if has_code = true). Use a simple code block component.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>"Got it" / "Need help" buttons:</strong> "Got it" → advance to next page (or complete if last page). "Need help" → call /api/ai/generate-help, show result inline below explanation. Show help attempt counter.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Page navigation:</strong> "Previous" / "Next" buttons. Progress indicator (Page 2 of 4). Update step_progress.lesson_current_page on each navigation.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Completion:</strong> On last page "Got it", call PUT /api/progress/step with status = 'completed'. Redirect back to roadmap.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--violet-dim); color:var(--violet); border:1px solid rgba(167,139,250,0.2)">Day 8</span>
+      <div class="checklist-day-title">Flashcard Drill</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route /api/ai/generate-flashcards:</strong> Same cache pattern as lessons. Return 5–15 cards.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Card flip component:</strong> CSS 3D transform flip. Front face shows <code>card.front</code>. Back face shows <code>card.back</code>. Click/tap anywhere on card to flip. Smooth 0.4s transition.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Self-rating:</strong> After flip (back visible), show 3 buttons: Easy / Medium / Hard. Buttons only appear after flip.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Deck logic:</strong> Maintain a local array of remaining cards. On rating: Easy/Medium → remove from deck. Hard → push to end of deck. Session ends when deck is empty.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Progress bar:</strong> Show "X cards remaining" at top. Updates after each rating.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Completion:</strong> When deck empty → show "Drill Complete!" → mark step as completed → link back to roadmap.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--violet-dim); color:var(--violet); border:1px solid rgba(167,139,250,0.2)">Day 9</span>
+      <div class="checklist-day-title">Rate Limiting + Error Handling</div>
+      <div class="checklist-day-hours">~4 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Rate limiter utility:</strong> Create <code>lib/rateLimit.ts</code>. In-memory Map. Exports a function: <code>rateLimit(userId, endpoint, limitPerMinute)</code> → returns true/false. Use in each API route.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Apply rate limits:</strong> Add rate limit checks to all AI routes + signup route per the limits defined in Security section.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Global error handling:</strong> Wrap all API routes in try/catch. AI routes: implement retry + fallback pattern. Non-AI routes: return structured error JSON.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Toast component:</strong> Use shadcn toast. Show on: AI fallback triggered, rate limit hit, network error. Auto-dismiss after 4 seconds.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Input validation:</strong> Add zod schemas to all API routes. Validate before any DB/AI operation. Return 400 with field errors.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--green-dim); color:var(--green); border:1px solid rgba(52,211,153,0.2)">Day 10</span>
+      <div class="checklist-day-title">Chat Tutor</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Chat state:</strong> Add to Zustand (or use local React state since chat is per-session). Store: messages array, isLoading boolean.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Chat UI:</strong> Message list (scrollable). User messages right-aligned (accent bg). AI messages left-aligned (surface bg). Input field at bottom with send button. Context badge at top showing current module name.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Typing indicator:</strong> Show "AI is thinking…" with animated dots while waiting for response.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route /api/ai/chat:</strong> Receives full message history. Prepends system prompt with module context. Calls HF. Returns response text.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Message limit:</strong> Client enforces max 20 messages. If hit, show notice: "Chat session full. Start a new session or continue with your lesson."</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Q&A step completion:</strong> The Q&A step is considered "completed" after the user has had at least 3 messages in the chat session. Show a "Mark as Complete" button after 3 exchanges.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--green-dim); color:var(--green); border:1px solid rgba(52,211,153,0.2)">Day 11</span>
+      <div class="checklist-day-title">Project Submission + AI Review</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route /api/ai/generate-project-brief:</strong> Cache pattern. Generate title + description + acceptance_criteria.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Project page UI:</strong> Display project brief (title, description, criteria list). Below: large textarea for submission. "Submit for Review" button. Disabled if textarea empty or if already passed.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route /api/ai/review-project:</strong> Receives submission + criteria. Calls HF. Parses feedback JSON. Returns structured feedback.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route POST /api/progress/submission:</strong> Validates attempt count. Fetches project brief from cache. Calls review-project. Saves to project_submissions. If passed, marks step complete.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Feedback display:</strong> Three sections with icons: ✅ What worked (green), ⚠️ What to improve (amber), 💡 Suggestions (accent). Status badge: Pass (green) or Needs Work (rose). Attempt counter: "Attempt 2 of 3".</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Resubmission:</strong> If Needs Work, textarea stays editable. "Resubmit" button appears. If attempt 3 used and still failed, show: "Move on and revisit later" link back to roadmap.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--green-dim); color:var(--green); border:1px solid rgba(52,211,153,0.2)">Day 12</span>
+      <div class="checklist-day-title">Dashboard + Settings</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Dashboard page:</strong> Fetch all roadmaps + progress. Show each active roadmap as a card: title (goal), overall completion %, "Resume" button linking to the roadmap's next active step.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Streak display:</strong> Show current streak with a fire icon. Fetch from profiles.current_streak_days.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Settings page:</strong> Display name (editable). Email (read-only). Change password form. "Delete Account" section with confirmation input.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route PUT /api/auth/password:</strong> Verify current password, update via Supabase.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>API route DELETE /api/auth/account:</strong> Confirm string match. Delete auth.users row (cascades everything). Redirect to landing.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Streak calculation:</strong> In PUT /api/progress/step: if last_activity_date is yesterday → increment streak. If today → no change. If older → reset to 1. Update profile.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--amber-dim); color:var(--amber); border:1px solid rgba(251,191,36,0.2)">Day 13</span>
+      <div class="checklist-day-title">UI Polish Pass</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Design consistency audit:</strong> Walk through every screen. Verify: background colors, card styles, button styles, typography sizes all match the PRD design system tokens.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Loading states:</strong> Every page that fetches data should show a skeleton loader (not a blank screen). Every AI call should show a spinner with context text.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Empty states:</strong> Dashboard with no roadmaps → prompt to create one. Roadmap with no progress → highlight the first step.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Responsive check:</strong> Test at 375px (mobile), 768px (tablet), 1024px (desktop). Fix any layout breaks. Sidebar should collapse to a hamburger menu on mobile.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Sidebar nav:</strong> Links: Dashboard, active roadmap(s) as sub-items, Settings. Active route highlighted. Logo/brand at top.</div></div>
+    </div>
+  </div>
+
+  <div class="checklist-day">
+    <div class="checklist-day-header">
+      <span class="checklist-day-badge" style="background:var(--amber-dim); color:var(--amber); border:1px solid rgba(251,191,36,0.2)">Day 14</span>
+      <div class="checklist-day-title">Deploy + Smoke Test + Ship</div>
+      <div class="checklist-day-hours">~5 hrs</div>
+    </div>
+    <div class="checklist-items">
+      <div class="checklist-item"><div class="cb"></div><div><strong>Final deploy:</strong> Push to GitHub. Verify Vercel auto-deploys. Check build logs for errors.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Smoke test Flow A:</strong> Sign up (email) → verify email → onboarding goal → skill level → quiz (if intermediate) → roadmap generated → roadmap view loads.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Smoke test Flow B:</strong> Enter lesson → click through pages → use "Need help" → complete lesson → flashcard drill → flip cards → rate → complete drill.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Smoke test Flow C:</strong> Open project → read brief → paste submission → submit → see AI feedback → resubmit if needed → pass.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Smoke test Google OAuth:</strong> Sign up via Google → verify profile created → onboarding works.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Smoke test account deletion:</strong> Go to settings → delete account → verify redirect to landing → verify all data gone in Supabase.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>Update Google OAuth redirect URI:</strong> If not done already, update in both Supabase and Google Cloud Console with the production Vercel URL.</div></div>
+      <div class="checklist-item"><div class="cb"></div><div><strong>🚀 Ship it.</strong></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 12. TECHNICAL SUCCESS CRITERIA ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🎯</div>
+    <div class="section-title">Technical Success Criteria</div>
+    <div class="section-number">12</div>
+  </div>
+  <div class="card" style="padding:18px 22px;">
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Auth works end-to-end:</strong> Email signup → verification → login. Google OAuth → login. Session persists across page refreshes. Logout clears session. Protected routes redirect correctly.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>AI roadmap generation is reliable:</strong> Tested with 10+ different goal inputs. JSON output parses correctly every time. Fallback triggers cleanly when HF fails.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>All AI endpoints have working fallbacks:</strong> Disconnect from HF (set a bad token). Verify every AI-dependent screen still shows usable fallback content instead of crashing.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Content caching works:</strong> Generate a lesson. Check ai_content_cache in Supabase — row exists. Reload the lesson page — verify no new HF call is made (check network tab or add a log).</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Progress persists:</strong> Complete a lesson. Refresh the page. Roadmap shows the step as completed. Return the next day — step is still completed.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Rate limiting works:</strong> Spam the chat endpoint rapidly. Verify 429 response is returned after the limit. Verify toast appears on the client.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Project submission flow is complete:</strong> Submit → AI reviews → feedback displayed. Resubmit after "Needs Work" → attempt counter increments. Pass → step marked complete on roadmap.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Account deletion cascades:</strong> Delete a test account. Verify in Supabase: profiles, roadmaps, step_progress, project_submissions, ai_content_cache — all rows for that user_id are gone.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Performance passes:</strong> Lighthouse score ≥ 80 on the dashboard page. No layout shift on initial load. Flashcard flip is smooth at 60fps.</div></div>
+    <div class="criteria-item"><div class="criteria-check">✓</div><div class="criteria-text"><strong>Deployed and accessible:</strong> Production URL is live on Vercel. HTTPS enabled. All env vars are set. No console errors on page load.</div></div>
+  </div>
+</div>
+
+</div><!-- end page-wrapper -->
+</body>
+</html>
