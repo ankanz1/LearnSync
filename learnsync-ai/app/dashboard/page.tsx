@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
+import { motion } from "framer-motion"
 
 interface Roadmap {
     id: string
@@ -14,6 +15,25 @@ interface Roadmap {
     modules: any[]
     status: string
     created_at: string
+}
+
+const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.1
+        }
+    }
+}
+
+const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.5, ease: "easeOut" }
+    }
 }
 
 export default function DashboardPage() {
@@ -72,132 +92,189 @@ export default function DashboardPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="text-center">
+                <motion.div
+                    className="text-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                >
                     <div className="text-4xl mb-4">⏳</div>
                     <p className="text-text-secondary">Loading dashboard...</p>
-                </div>
+                </motion.div>
             </div>
         )
     }
 
     return (
         <div className="min-h-screen p-8">
-            <div className="max-w-6xl mx-auto">
+            <motion.div
+                className="max-w-6xl mx-auto"
+                initial="hidden"
+                animate="visible"
+                variants={containerVariants}
+            >
                 {/* Header */}
-                <div className="flex items-center justify-between mb-8">
+                <motion.div
+                    className="flex items-center justify-between mb-8"
+                    variants={itemVariants}
+                >
                     <div>
-                        <h1 className="text-title text-white mb-2">
+                        <h1 className="text-4xl font-bold text-white mb-2">
                             Welcome back, {profile?.display_name || "Learner"}!
                         </h1>
                         <p className="text-text-secondary">
                             Your learning dashboard
                         </p>
                     </div>
-                    <Button
-                        variant="outline"
-                        onClick={handleLogout}
-                        className="bg-surface-alt border-border"
-                    >
-                        Logout
-                    </Button>
-                </div>
+                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                        <Button
+                            variant="outline"
+                            onClick={handleLogout}
+                            className="bg-surface-alt border-border hover:border-accent transition-colors"
+                        >
+                            Logout
+                        </Button>
+                    </motion.div>
+                </motion.div>
 
                 {/* Streak Display */}
                 {profile?.current_streak_days > 0 && (
-                    <div className="bg-surface border border-border-subtle rounded-card p-6 mb-8 inline-block">
+                    <motion.div
+                        className="bg-surface border border-border-subtle rounded-xl p-6 mb-8 inline-block"
+                        variants={itemVariants}
+                        whileHover={{ scale: 1.02, boxShadow: "0 8px 24px rgba(99, 102, 241, 0.1)" }}
+                    >
                         <div className="flex items-center gap-3">
-                            <span className="text-4xl">🔥</span>
+                            <motion.span
+                                className="text-4xl"
+                                animate={{ rotate: [0, 10, -10, 0] }}
+                                transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
+                            >
+                                🔥
+                            </motion.span>
                             <div>
-                                <div className="text-2xl font-bold text-accent">
+                                <motion.div
+                                    className="text-2xl font-bold text-accent"
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: "spring", stiffness: 200, damping: 10 }}
+                                >
                                     {profile.current_streak_days} day streak!
-                                </div>
+                                </motion.div>
                                 <div className="text-sm text-text-muted">Keep it going!</div>
                             </div>
                         </div>
-                    </div>
+                    </motion.div>
                 )}
 
                 {/* Roadmaps */}
                 {roadmaps.length > 0 ? (
-                    <div>
+                    <motion.div variants={itemVariants}>
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-section text-white">Your Roadmaps</h2>
+                            <h2 className="text-2xl font-semibold text-white">Your Roadmaps</h2>
                             {roadmaps.length < 3 && (
-                                <Button
-                                    onClick={() => router.push('/onboarding')}
-                                    className="bg-accent hover:brightness-110"
-                                >
-                                    + New Roadmap
-                                </Button>
+                                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                                    <Button
+                                        onClick={() => router.push('/onboarding')}
+                                        className="bg-accent hover:brightness-110 transition-all"
+                                    >
+                                        + New Roadmap
+                                    </Button>
+                                </motion.div>
                             )}
                         </div>
 
-                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {roadmaps.map((roadmap) => (
-                                <Card
+                        <motion.div
+                            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+                            variants={containerVariants}
+                        >
+                            {roadmaps.map((roadmap, index) => (
+                                <motion.div
                                     key={roadmap.id}
-                                    className="bg-surface border-border-subtle p-6 hover:border-accent transition-all cursor-pointer"
-                                    onClick={() => router.push(`/roadmap/${roadmap.id}`)}
+                                    variants={itemVariants}
+                                    whileHover={{
+                                        y: -4,
+                                        boxShadow: "0 8px 24px rgba(99, 102, 241, 0.1)",
+                                        borderColor: "rgba(99, 102, 241, 0.3)"
+                                    }}
+                                    transition={{ duration: 0.3 }}
                                 >
-                                    <div className="mb-4">
-                                        <span className="text-xs text-accent font-semibold uppercase tracking-wide">
-                                            {roadmap.skill_level}
-                                        </span>
-                                    </div>
-
-                                    <h3 className="text-lg font-semibold text-white mb-3 line-clamp-2">
-                                        {roadmap.goal}
-                                    </h3>
-
-                                    <div className="space-y-2 text-sm text-text-secondary mb-4">
-                                        <div className="flex items-center gap-2">
-                                            <span>📚</span>
-                                            <span>{roadmap.modules.length} modules</span>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <span>📝</span>
-                                            <span>
-                                                {roadmap.modules.reduce((acc: number, m: any) => acc + m.steps.length, 0)} steps
+                                    <Card
+                                        className="bg-surface border-border-subtle p-6 hover:border-accent transition-all cursor-pointer h-full"
+                                        onClick={() => router.push(`/roadmap/${roadmap.id}`)}
+                                    >
+                                        <div className="mb-4">
+                                            <span className="text-xs text-accent font-semibold uppercase tracking-wide">
+                                                {roadmap.skill_level}
                                             </span>
                                         </div>
-                                    </div>
 
-                                    <Button
-                                        className="w-full bg-accent-dim text-accent border border-accent/30 hover:bg-accent hover:text-white"
-                                        onClick={(e) => {
-                                            e.stopPropagation()
-                                            router.push(`/roadmap/${roadmap.id}`)
-                                        }}
-                                    >
-                                        Continue Learning →
-                                    </Button>
-                                </Card>
+                                        <h3 className="text-lg font-semibold text-white mb-3 line-clamp-2">
+                                            {roadmap.goal}
+                                        </h3>
+
+                                        <div className="space-y-2 text-sm text-text-secondary mb-4">
+                                            <div className="flex items-center gap-2">
+                                                <span>📚</span>
+                                                <span>{roadmap.modules.length} modules</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span>📝</span>
+                                                <span>
+                                                    {roadmap.modules.reduce((acc: number, m: any) => acc + m.steps.length, 0)} steps
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                                            <Button
+                                                className="w-full bg-accent-dim text-accent border border-accent/30 hover:bg-accent hover:text-white transition-all"
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    router.push(`/roadmap/${roadmap.id}`)
+                                                }}
+                                            >
+                                                Continue Learning →
+                                            </Button>
+                                        </motion.div>
+                                    </Card>
+                                </motion.div>
                             ))}
-                        </div>
+                        </motion.div>
 
                         {roadmaps.length >= 3 && (
-                            <p className="text-center text-text-muted text-sm mt-6">
+                            <motion.p
+                                className="text-center text-text-muted text-sm mt-6"
+                                variants={itemVariants}
+                            >
                                 You've reached the maximum of 3 active roadmaps. Complete or archive one to create a new roadmap.
-                            </p>
+                            </motion.p>
                         )}
-                    </div>
+                    </motion.div>
                 ) : (
                     /* Empty State */
-                    <div className="bg-surface border border-border-subtle rounded-card p-12 text-center">
+                    <motion.div
+                        className="bg-surface border border-border-subtle rounded-xl p-12 text-center"
+                        variants={itemVariants}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5 }}
+                    >
                         <div className="text-6xl mb-4">🗺️</div>
-                        <h2 className="text-section text-white mb-2">No roadmaps yet</h2>
+                        <h2 className="text-2xl font-semibold text-white mb-2">No roadmaps yet</h2>
                         <p className="text-text-secondary mb-6">
                             Create your first learning roadmap to get started
                         </p>
-                        <Button
-                            onClick={() => router.push('/onboarding')}
-                            className="bg-accent hover:brightness-110 text-white font-semibold px-6 py-3"
-                        >
-                            Create Roadmap
-                        </Button>
-                    </div>
+                        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                            <Button
+                                onClick={() => router.push('/onboarding')}
+                                className="bg-accent hover:brightness-110 text-white font-semibold px-6 py-3"
+                            >
+                                Create Roadmap
+                            </Button>
+                        </motion.div>
+                    </motion.div>
                 )}
-            </div>
+            </motion.div>
         </div>
     )
 }
