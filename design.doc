@@ -1,0 +1,190 @@
+## **1. Introduction**
+
+### **1.1. Purpose**
+
+The purpose of this document is to translate the functional requirements outlined in the PRD and the technical constraints defined in the TRD into a concrete visual and interactive design for the **TaskMaster** mobile application. It provides a detailed guide for developers and stakeholders on the application's user interface (UI), user experience (UX), and visual identity.
+
+### **1.2. Product Overview**
+
+TaskMaster is a cross-platform mobile application (iOS & Android) designed to help individuals organize their daily tasks efficiently. Key features include user authentication, task creation and management, categorization, due date tracking, and push notifications. The design focuses on simplicity, speed, and clarity to help users stay focused on getting things done.
+
+---
+
+## **2. Design Goals & Principles**
+
+* **Clarity & Simplicity:** The interface should be clean, uncluttered, and self-explanatory. The primary focus is always on the user's tasks.
+* **Efficiency:** Common actions like adding or completing a task should be achievable with minimal taps.
+* **Consistency:** UI elements, interactions, and terminology must be consistent throughout the entire application to reduce the user's cognitive load.
+* **Platform Authenticity:** While maintaining a unified brand identity, the design should respect the native UI patterns of iOS (Human Interface Guidelines) and Android (Material Design) where appropriate to feel familiar to users.
+* **Accessibility:** The design must adhere to accessibility best practices, including sufficient color contrast, readable font sizes, and support for screen readers.
+
+---
+
+## **3. Project Timeline & Design Phase**
+
+This chart illustrates the project's phases, highlighting the **Design & Wireframing** stage's position within the overall development lifecycle. This document is the primary deliverable of this phase.
+
+| **Phase**                          | **Week 1** | **Week 2** | **Week 3** | **Week 4** | **Week 5** | **Week 6** | **Week 7** | **Week 8** |
+| ---------------------------------- | ---------- | ---------- | ---------- | ---------- | ---------- | ---------- | ---------- | ---------- |
+| Requirements Gathering (PRD / TRD) | █          |            |            |            |            |            |            |            |
+| Design & Wireframing               |            | █          | █          |            |            |            |            |            |
+| Development (Frontend & Backend)   |            |            |            | █          | █          | █          |            |            |
+| Testing (QA & UAT)                 |            |            |            |            |            | █          | █          |            |
+| Deployment                         |            |            |            |            |            |            |            | █          |
+
+---
+
+## **4. Information Architecture (IA) & User Flow**
+
+The application structure is flat and easy to navigate, with a central dashboard as the hub.
+
+### **4.1. High-Level Sitemap**
+
+* **Splash Screen**
+* **Authentication Flow**
+* Login Screen
+* Sign Up Screen
+* Forgot Password Screen
+
+
+* **Main Dashboard (Home)**
+* Task List (filtered by Today, Upcoming, etc.)
+* Quick Add Task Action
+
+
+* **Task Details Screen**
+* Edit Task
+
+
+* **Create New Task Screen**
+* **Categories Screen**
+* Category List
+* Add/Edit Category
+
+
+* **Settings Screen**
+* Profile Settings
+* Notification Preferences
+* Log Out
+
+
+
+---
+
+## **5. Wireframes (Low-Fidelity)**
+
+Wireframes focus on layout, structure, and functionality without visual styling.
+
+### **5.1. Login Screen**
+
+* **Layout:** Centered single-column layout.
+* **Elements:**
+* Logo/App Name placeholder at the top.
+* "Email" input field.
+* "Password" input field.
+* "Forgot Password?" link below the password field.
+* Large, prominent "Log In" button.
+* "Don't have an account? Sign Up" link at the bottom.
+
+
+
+### **5.2. Main Dashboard (Home)**
+
+* **Layout:** Top navigation bar, main content area with a list view, bottom navigation bar, and a floating action button (FAB).
+* **Top Bar:** "Today's Tasks" title, current date, profile icon (leads to Settings).
+* **Content Area:** A vertical list of task items. Each item shows a checkbox, task title, and category tag. Completed tasks are crossed out and moved to the bottom.
+* **Bottom Bar:** Icons for "Home", "Categories", and "Calendar" views.
+* **FAB:** A large "+" button in the bottom-right corner to open the "Create New Task" screen.
+
+### **5.3. Create New Task Screen**
+
+* **Layout:** Full-screen modal form with a "Cancel" button in the top-left and a "Save" button in the top-right.
+* **Elements:**
+* Large input field for "Task Title" (auto-focused).
+* Smaller input field for "Description/Notes".
+* "Due Date & Time" selector (opens a picker).
+* "Category" dropdown selector.
+* "Set Priority" segment controller (Low, Medium, High).
+
+
+
+---
+
+## **6. High-Fidelity Mockups**
+
+Mockups apply the visual design language to the wireframes, showing the final look of the application.
+
+### **6.1. Visual Style Concept**
+
+* **Theme:** Clean, modern, and professional with a friendly touch.
+* **Primary Color:** A calming yet active blue (`#007AFF`) for primary actions, branding, and selected states.
+* **Secondary Color:** A soft light gray (`#F2F2F7`) for backgrounds to let content breathe.
+* **Accent Colors:**
+* **Success:** Green (`#34C759`) for completed tasks.
+* **Warning/Overdue:** Red (`#FF3B30`) for overdue tasks and error states.
+* **Priority:** Yellow/Orange for medium/high priority indicators.
+
+
+
+### **6.2. Key Screen Descriptions**
+
+* **Login Screen:** A clean white background with the app logo in blue. Input fields have soft gray borders that turn blue when focused. The "Log In" button is a solid blue rounded rectangle with white text.
+* **Main Dashboard:** The top bar and bottom navigation are white. The main background is a very light gray. Task items are white cards with a subtle drop shadow. The checkbox is a blue circle outline that fills with a green checkmark upon completion. The FAB is a striking solid blue circle with a white plus icon.
+* **Create New Task Screen:** Presented as a modal sheet with a white background. The "Save" button is blue text, and "Cancel" is gray text. Input fields are clean with placeholder text. Date and category pickers use the native OS style for a familiar experience.
+
+---
+
+## **7. User Interface (UI) Specifications**
+
+This section provides technical details for developers to implement the design accurately.
+
+### **7.1. Color Palette**
+
+| **Usage**                      | **Color Name** | **Hex Code** | **Example** |
+| ------------------------------ | -------------- | ------------ | ----------- |
+| Primary Brand / Action         | System Blue    | #007AFF      | █           |
+| Background (Main)              | System Gray 6  | #F2F2F7      | █           |
+| Background (Cards / Modals)    | White          | #FFFFFF      | █           |
+| Text (Primary)                 | Black          | #000000      | █           |
+| Text (Secondary / Placeholder) | System Gray    | #8E8E93      | █           |
+| Success / Completed            | System Green   | #34C759      | █           |
+| Error / Overdue                | System Red     | #FF3B30      | █           |
+| Separator Lines                | System Gray 4  | #D1D1D6      | █           |
+
+### **7.2. Typography**
+
+The application uses the native system font family (**San Francisco** on iOS, **Roboto** on Android) for optimal legibility and platform consistency.
+
+| **Style Name** | **Size (pts)** | **Weight** | **Usage**                                  |
+| -------------- | -------------- | ---------- | ------------------------------------------ |
+| Large Title    | 34             | Bold       | Main screen titles (e.g., *Today's Tasks*) |
+| Title 2        | 22             | Bold       | Section headers, modal titles              |
+| Headline       | 17             | Semibold   | Task titles in list view, buttons          |
+| Body           | 17             | Regular    | Main content text, form inputs             |
+| Callout        | 16             | Regular    | Secondary information, task notes          |
+| Caption 1      | 12             | Regular    | Dates, category tags, helper text          |
+
+### **7.3. UI Components**
+
+* **Buttons (Primary):**
+* **Style:** Solid rounded rectangle.
+* **Color:** Primary Blue (`#007AFF`) background, White text.
+* **Height:** 50pts.
+* **Corner Radius:** 12pts.
+* **State:** 50% opacity on press.
+
+
+* **Text Input Fields:**
+* **Style:** Rounded rectangle with a thin border.
+* **Background:** White.
+* **Border Color:** System Gray 4 (`#D1D1D6`) default, Primary Blue (`#007AFF`) on focus.
+* **Height:** 44pts.
+* **Placeholder Text:** System Gray (`#8E8E93`).
+
+
+* **Task List Item (Card):**
+* **Background:** White.
+* **Corner Radius:** 10pts.
+* **Padding:** 16pts horizontal, 12pts vertical.
+* **Shadow:** Light gray, subtle shadow (e.g., `Y: 2, Blur: 4, Spread: 0, Color: #000000, Opacity: 0.05`).
+* **Interaction:** Tapping the checkbox toggles completion state. Tapping the card body opens the Task Details screen.
